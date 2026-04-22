@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller Nicolás</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0f0f0f;
+      --surface:   #1a1a1a;
+      --border:    #2a2a2a;
+      --orange:    #e85d04;
+      --orange2:   #f48c06;
+      --text:      #f0ece6;
+      --muted:     #888;
+      --success:   #22c55e;
+      --danger:    #ef4444;
+      --radius:    8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 60px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; color: var(--orange); }
+    .nav-links { display: flex; gap: 1rem; }
+    .nav-btn {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      padding: .4rem 1rem; border-radius: var(--radius); cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: .85rem; transition: .2s;
+    }
+    .nav-btn:hover { border-color: var(--orange); color: var(--orange); }
+    .nav-btn.active { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+    /* ── VIEWS ── */
+    .view { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center; padding: 4rem 1rem;
+      background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+      border-radius: 12px; margin-bottom: 2rem;
+      border: 1px solid var(--border);
+    }
+    .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 6rem); letter-spacing: 4px; line-height: 1; }
+    .hero h1 span { color: var(--orange); }
+    .hero p { color: var(--muted); margin: 1rem 0 2rem; font-size: 1.1rem; }
+    .btn-primary {
+      background: var(--orange); color: #fff; border: none;
+      padding: .75rem 2rem; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: .2s; text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--orange2); transform: translateY(-1px); }
+
+    /* ── CARDS GRID ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.5rem;
+    }
+    .card-icon { font-size: 2rem; margin-bottom: .75rem; }
+    .card h3 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; }
+    .card p { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+
+    /* ── FORMS ── */
+    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 520px; margin: 0 auto; }
+    .form-card h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 2px; margin-bottom: 1.5rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    label { display: block; font-size: .8rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .5px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: .65rem .9rem; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: .95rem;
+      transition: border-color .2s; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--orange); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-hint { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+    .form-actions { display: flex; gap: .75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .btn-secondary {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      padding: .65rem 1.5rem; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: .95rem; cursor: pointer; transition: .2s;
+    }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* ── CALENDAR ── */
+    .cal-wrap { display: grid; grid-template-columns: 1fr 360px; gap: 1.5rem; align-items: start; }
+    @media (max-width: 780px) { .cal-wrap { grid-template-columns: 1fr; } }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .cal-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 2px; }
+    .cal-nav { background: none; border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: var(--radius); cursor: pointer; font-size: 1rem; transition: .2s; }
+    .cal-nav:hover { border-color: var(--orange); color: var(--orange); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-day-name { text-align: center; font-size: .7rem; font-weight: 600; color: var(--muted); padding: .4rem 0; text-transform: uppercase; letter-spacing: .5px; }
+    .cal-day {
+      aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: .9rem; cursor: pointer; transition: .15s;
+      border: 1px solid transparent; position: relative;
+    }
+    .cal-day:hover:not(.disabled):not(.empty) { background: var(--border); }
+    .cal-day.available { color: var(--text); }
+    .cal-day.available:hover { border-color: var(--orange); color: var(--orange); }
+    .cal-day.selected { background: var(--orange) !important; color: #fff !important; border-color: var(--orange) !important; }
+    .cal-day.disabled { color: #333; cursor: not-allowed; background: #151515; }
+    .cal-day.today { border-color: var(--orange2); color: var(--orange2); }
+    .cal-day.empty { cursor: default; }
+    .cal-day.has-booking::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: var(--orange); border-radius: 50%; }
+    .time-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1rem; }
+    .time-slot {
+      padding: .5rem; text-align: center; border: 1px solid var(--border);
+      border-radius: var(--radius); cursor: pointer; font-size: .85rem; transition: .15s;
+    }
+    .time-slot:hover { border-color: var(--orange); color: var(--orange); }
+    .time-slot.selected { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .time-slot.taken { background: #1f1f1f; color: #444; cursor: not-allowed; text-decoration: line-through; }
+
+    /* ── BOOKING SUMMARY ── */
+    .booking-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .booking-panel h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px; margin-bottom: 1rem; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--muted); }
+    .badge { padding: .2rem .6rem; border-radius: 20px; font-size: .75rem; font-weight: 600; }
+    .badge-green { background: rgba(34,197,94,.15); color: var(--success); }
+    .badge-orange { background: rgba(232,93,4,.15); color: var(--orange); }
+
+    /* ── VEHICLES ── */
+    .vehicles-list { display: grid; gap: .75rem; margin-bottom: 1.5rem; }
+    .vehicle-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem 1.2rem; display: flex; align-items: center; gap: 1rem; cursor: pointer; transition: .2s;
+    }
+    .vehicle-card:hover, .vehicle-card.selected { border-color: var(--orange); }
+    .vehicle-card.selected { background: rgba(232,93,4,.08); }
+    .vehicle-icon { font-size: 1.8rem; }
+    .vehicle-info h4 { font-size: .95rem; font-weight: 600; }
+    .vehicle-info p { font-size: .8rem; color: var(--muted); }
+    .vehicle-actions { margin-left: auto; display: flex; gap: .5rem; }
+    .btn-icon { background: none; border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-size: .85rem; transition: .2s; }
+    .btn-icon:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ── HISTORY ── */
+    .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; margin-bottom: .75rem; }
+    .history-item .meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; }
+    .history-item .date { font-size: .8rem; color: var(--muted); }
+    .history-item .service { font-weight: 600; font-size: .95rem; }
+    .history-item .notes { font-size: .85rem; color: var(--muted); line-height: 1.5; }
+    .history-item .next { font-size: .8rem; color: var(--orange2); margin-top: .5rem; }
+
+    /* ── ADMIN ── */
+    .admin-grid { display: grid; grid-template-columns: 240px 1fr; gap: 1.5rem; }
+    @media (max-width: 700px) { .admin-grid { grid-template-columns: 1fr; } }
+    .admin-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .admin-sidebar h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; margin-bottom: 1rem; }
+    .admin-menu { display: flex; flex-direction: column; gap: .4rem; }
+    .admin-menu-item { padding: .6rem .8rem; border-radius: 6px; cursor: pointer; font-size: .9rem; transition: .15s; }
+    .admin-menu-item:hover { background: var(--border); }
+    .admin-menu-item.active { background: rgba(232,93,4,.15); color: var(--orange); }
+    .admin-content { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+    .admin-content h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; margin-bottom: 1.2rem; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+    .stat-card .num { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--orange); }
+    .stat-card .lbl { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .bookings-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+    .bookings-table th { text-align: left; padding: .6rem .8rem; color: var(--muted); font-weight: 500; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); }
+    .bookings-table td { padding: .75rem .8rem; border-bottom: 1px solid #1e1e1e; }
+    .bookings-table tr:hover td { background: rgba(255,255,255,.02); }
+    .unavail-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: .75rem; }
+    .unavail-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: .85rem; border: 1px solid var(--border); cursor: pointer; transition: .15s; }
+    .unavail-day:hover { border-color: var(--orange); }
+    .unavail-day.blocked { background: rgba(239,68,68,.2); border-color: var(--danger); color: var(--danger); }
+
+    /* ── ALERTS ── */
+    .alert { padding: .9rem 1.2rem; border-radius: var(--radius); margin-bottom: 1rem; font-size: .9rem; display: flex; align-items: center; gap: .6rem; }
+    .alert-success { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: var(--success); }
+    .alert-error { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: var(--danger); }
+    .alert-info { background: rgba(232,93,4,.1); border: 1px solid rgba(232,93,4,.3); color: var(--orange2); }
+    .hidden { display: none !important; }
+
+    /* ── MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.hidden { display: none; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; width: 100%; max-width: 460px; }
+    .modal h3 { font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 2px; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: .75rem; margin-top: 1.5rem; justify-content: flex-end; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+    .section-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; }
+
+    /* ── CONFIG NOTICE ── */
+    .config-banner { background: rgba(232,93,4,.12); border: 1px solid rgba(232,93,4,.4); border-radius: 10px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; }
+    .config-banner h4 { color: var(--orange); font-size: .9rem; margin-bottom: .4rem; }
+    .config-banner code { background: var(--bg); padding: .15rem .4rem; border-radius: 4px; font-size: .82rem; color: var(--text); }
+    .config-banner p { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚙ TALLER NICOLÁS</div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-btn active" onclick="showView('home')">Inicio</button>
+    <button class="nav-btn" onclick="showView('reservar')">Reservar</button>
+    <button class="nav-btn" onclick="showView('miCuenta')">Mi cuenta</button>
+    <button class="nav-btn" id="btnAdmin" onclick="showView('adminLogin')" style="border-color:var(--orange);color:var(--orange)">Admin</button>
+  </div>
+</nav>
+
+<!-- ═══════════ VIEW: HOME ═══════════ -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <h1>TU COCHE<br><span>BIEN CUIDADO</span></h1>
+    <p>Reserva tu cita en segundos. Sin llamadas, sin esperas.</p>
+    <button class="btn-primary" onclick="showView('reservar')">Reservar cita →</button>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="card-icon">📅</div><h3>Reserva online</h3><p>Elige fecha y hora disponible en el calendario. Confirmación al instante.</p></div>
+    <div class="card"><div class="card-icon">🔔</div><h3>Avisos automáticos</h3><p>Recordatorio 24h antes por WhatsApp y Telegram. ITV, neumáticos y revisiones.</p></div>
+    <div class="card"><div class="card-icon">📋</div><h3>Historial completo</h3><p>Todo lo que se ha hecho en tu vehículo, con el próximo mantenimiento sugerido.</p></div>
+    <div class="card"><div class="card-icon">🚗</div><h3>Varios vehículos</h3><p>Gestiona todos tus coches desde una sola cuenta.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: RESERVAR ═══════════ -->
+<div class="view" id="view-reservar">
+  <div id="alertReservar"></div>
+
+  <!-- PASO 1: LOGIN/Registro rápido -->
+  <div id="step-login">
+    <div class="form-card">
+      <h2>Accede para reservar</h2>
+      <div id="alertLogin"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="tu@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="loginUser()">Entrar</button>
+        <button class="btn-secondary" onclick="showRegister()">Crear cuenta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 1b: Registro -->
+  <div id="step-register" class="hidden">
+    <div class="form-card">
+      <h2>Nueva cuenta</h2>
+      <div id="alertRegister"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Nombre</label><input type="text" id="regNombre" placeholder="Tu nombre" /></div>
+        <div class="form-group"><label>Teléfono</label><input type="tel" id="regTel" placeholder="+34 600 000 000" /></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="tu@email.com" /></div>
+      <div class="form-group"><label>Contraseña</label><input type="password" id="regPass" placeholder="Mínimo 6 caracteres" /></div>
+      <div class="form-actions">
+        <button class="btn-primary" onclick="registerUser()">Crear cuenta</button>
+        <button class="btn-secondary" onclick="showLogin()">Ya tengo cuenta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2: Elegir vehículo -->
+  <div id="step-vehiculo" class="hidden">
+    <div class="section-header">
+      <h2>¿Con qué vehículo?</h2>
+      <button class="btn-primary" onclick="showAddVehicle()">+ Añadir vehículo</button>
+    </div>
+    <div class="vehicles-list" id="vehiclesList"></div>
+    <p style="color:var(--muted);font-size:.85rem" id="noVehicles" class="hidden">Añade tu primer vehículo para continuar.</p>
+  </div>
+
+  <!-- PASO 3: Calendario -->
+  <div id="step-calendario" class="hidden">
+    <div class="section-header">
+      <h2>Elige fecha y hora</h2>
+      <button class="btn-secondary" onclick="goToStep(2)">← Cambiar vehículo</button>
+    </div>
+    <div class="cal-wrap">
+      <div>
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+          <h3 id="calMonthLabel"></h3>
+          <button class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="calDayNames"></div>
+        <div class="cal-grid" id="calDays"></div>
+        <div id="timeSection" class="hidden">
+          <p style="margin-top:1.2rem;font-size:.85rem;color:var(--muted)">Horas disponibles</p>
+          <div class="time-grid" id="timeSlots"></div>
+        </div>
+      </div>
+      <div class="booking-panel">
+        <h3>Resumen</h3>
+        <div class="summary-row"><span class="summary-label">Vehículo</span><span id="summaryVehicle">—</span></div>
+        <div class="summary-row"><span class="summary-label">Fecha</span><span id="summaryDate">—</span></div>
+        <div class="summary-row"><span class="summary-label">Hora</span><span id="summaryTime">—</span></div>
+        <div class="summary-row"><span class="summary-label">Estado</span><span class="badge badge-orange" id="summaryStatus">Pendiente</span></div>
+        <div class="form-group" style="margin-top:1rem">
+          <label>Notas (opcional)</label>
+          <textarea id="bookingNotes" rows="3" placeholder="Describe el problema o servicio que necesitas..."></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:.5rem" onclick="confirmBooking()">Confirmar reserva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 4: Confirmación -->
+  <div id="step-confirmado" class="hidden" style="text-align:center;padding:3rem 1rem">
+    <div style="font-size:4rem">✅</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:3px;margin:.5rem 0">¡RESERVA CONFIRMADA!</h2>
+    <p style="color:var(--muted);max-width:400px;margin:0 auto 2rem">Recibirás confirmación por WhatsApp y Telegram. Te recordaremos 24h antes.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" onclick="newBooking()">Nueva reserva</button>
+      <button class="btn-secondary" onclick="showView('miCuenta')">Ver mis citas</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: MI CUENTA ═══════════ -->
+<div class="view" id="view-miCuenta">
+  <div id="accountNotLogged" class="hidden">
+    <div class="form-card" style="text-align:center">
+      <div style="font-size:3rem;margin-bottom:1rem">🔐</div>
+      <h2>Accede a tu cuenta</h2>
+      <p style="color:var(--muted);margin-bottom:1.5rem">Inicia sesión para ver tus vehículos, citas e historial.</p>
+      <button class="btn-primary" onclick="showView('reservar')">Iniciar sesión</button>
+    </div>
+  </div>
+
+  <div id="accountLogged" class="hidden">
+    <div class="section-header">
+      <h2>Mi cuenta</h2>
+      <button class="btn-secondary" onclick="logoutUser()">Cerrar sesión</button>
+    </div>
+
+    <!-- Mis vehículos -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px">MIS VEHÍCULOS</h3>
+        <button class="btn-primary" style="padding:.4rem 1rem;font-size:.85rem" onclick="showAddVehicle()">+ Añadir</button>
+      </div>
+      <div id="accountVehicles"></div>
+    </div>
+
+    <!-- Próximas citas -->
+    <div class="card" style="margin-bottom:1.5rem">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;margin-bottom:1rem">PRÓXIMAS CITAS</h3>
+      <div id="upcomingBookings"></div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+      <h3 style="font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px;margin-bottom:1rem">HISTORIAL</h3>
+      <div id="bookingHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: ADMIN LOGIN ═══════════ -->
+<div class="view" id="view-adminLogin">
+  <div class="form-card">
+    <h2>Panel Nicolás</h2>
+    <div id="alertAdminLogin"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="adminEmail" value="" placeholder="admin@taller.com" /></div>
+    <div class="form-group"><label>Contraseña</label><input type="password" id="adminPass" placeholder="••••••••" /></div>
+    <button class="btn-primary" style="width:100%" onclick="adminLogin()">Acceder al panel</button>
+  </div>
+</div>
+
+<!-- ═══════════ VIEW: ADMIN PANEL ═══════════ -->
+<div class="view" id="view-admin">
+  <div class="admin-grid">
+    <div class="admin-sidebar">
+      <h3>⚙ PANEL</h3>
+      <div class="admin-menu">
+        <div class="admin-menu-item active" onclick="adminSection('dashboard')">📊 Dashboard</div>
+        <div class="admin-menu-item" onclick="adminSection('agenda')">📅 Agenda</div>
+        <div class="admin-menu-item" onclick="adminSection('disponibilidad')">🚫 Disponibilidad</div>
+        <div class="admin-menu-item" onclick="adminSection('clientes')">👤 Clientes</div>
+        <hr style="border-color:var(--border);margin:.5rem 0">
+        <div class="admin-menu-item" onclick="adminLogout()" style="color:var(--danger)">← Salir</div>
+      </div>
+    </div>
+    <div class="admin-content" id="adminContent">
+      <!-- Se rellena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Añadir/Editar vehículo -->
+<div class="modal-overlay hidden" id="modalVehicle">
+  <div class="modal">
+    <h3 id="modalVehicleTitle">Añadir vehículo</h3>
+    <div id="alertVehicle"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Marca</label><input type="text" id="vMarca" placeholder="Toyota" /></div>
+      <div class="form-group"><label>Modelo</label><input type="text" id="vModelo" placeholder="Corolla" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Año</label><input type="number" id="vAnyo" placeholder="2019" min="1990" max="2030" /></div>
+      <div class="form-group"><label>Matrícula</label><input type="text" id="vMatricula" placeholder="1234 ABC" style="text-transform:uppercase" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Km actuales</label><input type="number" id="vKm" placeholder="45000" /></div>
+      <div class="form-group"><label>Próxima ITV</label><input type="date" id="vItv" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modalVehicle')">Cancelar</button>
+      <button class="btn-primary" onclick="saveVehicle()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Nota admin en cita -->
+<div class="modal-overlay hidden" id="modalNota">
+  <div class="modal">
+    <h3>Nota interna</h3>
+    <input type="hidden" id="notaBookingId" />
+    <div class="form-group" style="margin-top:.5rem">
+      <label>Nota</label>
+      <textarea id="notaTexto" rows="4" placeholder="Añade una nota interna para esta cita..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modalNota')">Cancelar</button>
+      <button class="btn-primary" onclick="saveNota()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT PRINCIPAL -->
+<script type="module">
+// ════════════════════════════════════════════════════════
+//  CONFIGURACIÓN — rellena tus datos de Supabase aquí
+// ════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ygrhjxudtsmjjrkzword.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_UNyatTDHsecB7-4n4XgRSw_pbDJgJ5q';
+const ADMIN_EMAIL  = 'nicovega_94@hotmail.com'; // email de Nicolás en Supabase Auth
+
+// ════════════════════════════════════════════════════════
+//  SUPABASE CLIENT
+// ════════════════════════════════════════════════════════
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ════════════════════════════════════════════════════════
+//  ESTADO GLOBAL
+// ════════════════════════════════════════════════════════
+let state = {
+  user: null,
+  profile: null,
+  vehicles: [],
+  selectedVehicle: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  selectedDate: null,
+  selectedTime: null,
+  bookedSlots: [],       // {date, time} reservados este mes
+  blockedDays: [],       // días bloqueados por Nicolás
+  editVehicleId: null,
+  isAdmin: false,
+};
+
+const DAYS_ES   = ['Lu','Ma','Mi','Ju','Vi','Sá','Do'];
+const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const HOURS     = ['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','16:00','16:30','17:00','17:30','18:00'];
+
+// ════════════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ════════════════════════════════════════════════════════
+window.showView = function(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (v === 'home')         document.querySelector('[onclick="showView(\'home\')"]')?.classList.add('active');
+  if (v === 'reservar')     document.querySelector('[onclick="showView(\'reservar\')"]')?.classList.add('active');
+  if (v === 'miCuenta')     document.querySelector('[onclick="showView(\'miCuenta\')"]')?.classList.add('active');
+  if (v === 'miCuenta') loadAccountView();
+  if (v === 'reservar' && !state.user) { showLogin(); return; }
+  if (v === 'reservar' && state.user)  { goToStep(2); }
+};
+
+// ════════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════════
+window.showLogin    = () => { hide('step-register'); show('step-login'); };
+window.showRegister = () => { hide('step-login'); show('step-register'); };
+
+window.loginUser = async function() {
+  const email = v('loginEmail'), pass = v('loginPass');
+  if (!email || !pass) return alert('alertLogin','⚠ Rellena todos los campos','alert-error');
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) return alert('alertLogin','❌ ' + error.message,'alert-error');
+  state.user = data.user;
+  state.isAdmin = (email === ADMIN_EMAIL);
+  await loadProfile();
+  hide('step-login');
+  goToStep(2);
+};
+
+window.registerUser = async function() {
+  const nombre = v('regNombre'), tel = v('regTel'), email = v('regEmail'), pass = v('regPass');
+  if (!nombre||!email||!pass) return alert('alertRegister','⚠ Rellena todos los campos','alert-error');
+  const { data, error } = await sb.auth.signUp({ email, password: pass });
+  if (error) return alert('alertRegister','❌ ' + error.message,'alert-error');
+  state.user = data.user;
+  // Crear perfil
+  await sb.from('profiles').insert({ id: data.user.id, nombre, telefono: tel, email });
+  await loadProfile();
+  hide('step-register');
+  goToStep(2);
+};
+
+window.logoutUser = async function() {
+  await sb.auth.signOut();
+  state.user = null; state.profile = null; state.vehicles = []; state.isAdmin = false;
+  showView('home');
+};
+
+async function loadProfile() {
+  const { data } = await sb.from('profiles').select('*').eq('id', state.user.id).single();
+  state.profile = data;
+  await loadVehicles();
+}
+
+// ════════════════════════════════════════════════════════
+//  VEHÍCULOS
+// ════════════════════════════════════════════════════════
+async function loadVehicles() {
+  const { data } = await sb.from('vehicles').select('*').eq('user_id', state.user.id).order('created_at');
+  state.vehicles = data || [];
+}
+
+window.showAddVehicle = function(id = null) {
+  state.editVehicleId = id;
+  document.getElementById('modalVehicleTitle').textContent = id ? 'Editar vehículo' : 'Añadir vehículo';
+  if (id) {
+    const v2 = state.vehicles.find(x => x.id === id);
+    if (v2) {
+      set('vMarca', v2.marca); set('vModelo', v2.modelo); set('vAnyo', v2.anyo);
+      set('vMatricula', v2.matricula); set('vKm', v2.km_actuales); set('vItv', v2.proxima_itv || '');
+    }
+  } else {
+    ['vMarca','vModelo','vAnyo','vMatricula','vKm','vItv'].forEach(id => set(id, ''));
+  }
+  show('modalVehicle');
+};
+
+window.saveVehicle = async function() {
+  const row = {
+    marca: v('vMarca'), modelo: v('vModelo'), anyo: parseInt(v('vAnyo')),
+    matricula: v('vMatricula').toUpperCase(), km_actuales: parseInt(v('vKm')) || 0,
+    proxima_itv: v('vItv') || null, user_id: state.user.id
+  };
+  if (!row.marca || !row.modelo || !row.anyo || !row.matricula)
+    return alert('alertVehicle','⚠ Rellena marca, modelo, año y matrícula','alert-error');
+
+  if (state.editVehicleId) {
+    await sb.from('vehicles').update(row).eq('id', state.editVehicleId);
+  } else {
+    await sb.from('vehicles').insert(row);
+  }
+  await loadVehicles();
+  closeModal('modalVehicle');
+  renderVehiclesPicker();
+  loadAccountView();
+};
+
+window.deleteVehicle = async function(id) {
+  if (!confirm('¿Eliminar este vehículo?')) return;
+  await sb.from('vehicles').delete().eq('id', id);
+  await loadVehicles();
+  renderVehiclesPicker();
+  loadAccountView();
+};
+
+// ════════════════════════════════════════════════════════
+//  PASOS DE RESERVA
+// ════════════════════════════════════════════════════════
+window.goToStep = function(n) {
+  [1,'1b',2,3,4].forEach(s => {
+    const el = document.getElementById('step-' + (s===1?'login':s==='1b'?'register':s===2?'vehiculo':s===3?'calendario':'confirmado'));
+    if (el) el.classList.add('hidden');
+  });
+  if (n===1)  show('step-login');
+  if (n===2)  { renderVehiclesPicker(); show('step-vehiculo'); }
+  if (n===3)  { initCalendar(); show('step-calendario'); }
+  if (n===4)  show('step-confirmado');
+};
+
+function renderVehiclesPicker() {
+  const el = document.getElementById('vehiclesList');
+  const noV = document.getElementById('noVehicles');
+  if (!state.vehicles.length) { el.innerHTML = ''; noV.classList.remove('hidden'); return; }
+  noV.classList.add('hidden');
+  el.innerHTML = state.vehicles.map(vh => `
+    <div class="vehicle-card ${state.selectedVehicle?.id===vh.id?'selected':''}" onclick="selectVehicle('${vh.id}')">
+      <div class="vehicle-icon">🚗</div>
+      <div class="vehicle-info">
+        <h4>${vh.marca} ${vh.modelo} (${vh.anyo})</h4>
+        <p>${vh.matricula} · ${(vh.km_actuales||0).toLocaleString()} km</p>
+      </div>
+      <div class="vehicle-actions">
+        <button class="btn-icon" title="Editar" onclick="event.stopPropagation();showAddVehicle('${vh.id}')">✏</button>
+        <button class="btn-icon" title="Eliminar" onclick="event.stopPropagation();deleteVehicle('${vh.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+window.selectVehicle = function(id) {
+  state.selectedVehicle = state.vehicles.find(v => v.id === id);
+  document.getElementById('summaryVehicle').textContent = `${state.selectedVehicle.marca} ${state.selectedVehicle.modelo}`;
+  renderVehiclesPicker();
+  goToStep(3);
+};
+
+// ════════════════════════════════════════════════════════
+//  CALENDARIO
+// ════════════════════════════════════════════════════════
+async function initCalendar() {
+  state.calYear  = new Date().getFullYear();
+  state.calMonth = new Date().getMonth();
+  await fetchMonthData();
+  renderCalendar();
+}
+
+async function fetchMonthData() {
+  const y = state.calYear, m = state.calMonth;
+  const from = `${y}-${String(m+1).padStart(2,'0')}-01`;
+  const to   = `${y}-${String(m+1).padStart(2,'0')}-31`;
+
+  const [booksRes, blockRes] = await Promise.all([
+    sb.from('bookings').select('date,time').gte('date', from).lte('date', to),
+    sb.from('blocked_days').select('date').gte('date', from).lte('date', to),
+  ]);
+  state.bookedSlots = booksRes.data || [];
+  state.blockedDays = (blockRes.data || []).map(r => r.date);
+}
+
+window.changeMonth = async function(delta) {
+  state.calMonth += delta;
+  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  if (state.calMonth < 0)  { state.calMonth = 11; state.calYear--; }
+  state.selectedDate = null; state.selectedTime = null;
+  hide('timeSection');
+  await fetchMonthData();
+  renderCalendar();
+};
+
+function renderCalendar() {
+  document.getElementById('calMonthLabel').textContent = `${MONTHS_ES[state.calMonth]} ${state.calYear}`;
+  const dayNames = document.getElementById('calDayNames');
+  dayNames.innerHTML = DAYS_ES.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+  const firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+  const offset   = (firstDay + 6) % 7; // lunes=0
+  const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+  const today    = new Date(); today.setHours(0,0,0,0);
+
+  let html = Array(offset).fill('<div class="cal-day empty"></div>').join('');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(state.calYear, state.calMonth, d);
+    const dateStr = `${state.calYear}-${String(state.calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isPast    = date < today;
+    const isBlocked = state.blockedDays.includes(dateStr);
+    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+    const isToday   = date.getTime() === today.getTime();
+    const hasBook   = state.bookedSlots.some(s => s.date === dateStr);
+    const isSelected = state.selectedDate === dateStr;
+
+    let cls = 'cal-day';
+    if (isPast || isBlocked || isWeekend) cls += ' disabled';
+    else cls += ' available';
+    if (isToday)    cls += ' today';
+    if (isSelected) cls += ' selected';
+    if (hasBook && !isPast) cls += ' has-booking';
+
+    const click = (isPast||isBlocked||isWeekend) ? '' : `onclick="selectDate('${dateStr}')"`;
+    html += `<div class="${cls}" ${click}>${d}</div>`;
+  }
+  document.getElementById('calDays').innerHTML = html;
+}
+
+window.selectDate = async function(dateStr) {
+  state.selectedDate = dateStr;
+  state.selectedTime = null;
+  const [y,m,d] = dateStr.split('-');
+  document.getElementById('summaryDate').textContent = `${d}/${m}/${y}`;
+  document.getElementById('summaryTime').textContent = '—';
+  renderCalendar();
+  renderTimeSlots(dateStr);
+  show('timeSection');
+};
+
+function renderTimeSlots(dateStr) {
+  const takenHours = state.bookedSlots.filter(s => s.date === dateStr).map(s => s.time);
+  document.getElementById('timeSlots').innerHTML = HOURS.map(h => {
+    const taken = takenHours.includes(h);
+    return `<div class="time-slot ${taken?'taken':''} ${state.selectedTime===h&&!taken?'selected':''}" 
+      ${taken?'':'onclick="selectTime(\''+h+'\')"'}>${h}</div>`;
+  }).join('');
+}
+
+window.selectTime = function(t) {
+  state.selectedTime = t;
+  document.getElementById('summaryTime').textContent = t;
+  renderTimeSlots(state.selectedDate);
+};
+
+// ════════════════════════════════════════════════════════
+//  CONFIRMAR RESERVA
+// ════════════════════════════════════════════════════════
+window.confirmBooking = async function() {
+  if (!state.selectedDate) return alert('alertReservar','⚠ Elige una fecha','alert-info');
+  if (!state.selectedTime) return alert('alertReservar','⚠ Elige una hora','alert-info');
+
+  const row = {
+    user_id:    state.user.id,
+    vehicle_id: state.selectedVehicle.id,
+    date:       state.selectedDate,
+    time:       state.selectedTime,
+    notes:      v('bookingNotes') || '',
+    status:     'confirmed',
+  };
+  const { error } = await sb.from('bookings').insert(row);
+  if (error) return alert('alertReservar','❌ Error al reservar: ' + error.message,'alert-error');
+  goToStep(4);
+};
+
+window.newBooking = function() { state.selectedDate=null; state.selectedTime=null; goToStep(2); };
+
+// ════════════════════════════════════════════════════════
+//  MI CUENTA
+// ════════════════════════════════════════════════════════
+async function loadAccountView() {
+  if (!state.user) { show('accountNotLogged'); hide('accountLogged'); return; }
+  hide('accountNotLogged'); show('accountLogged');
+
+  // Vehículos
+  document.getElementById('accountVehicles').innerHTML = state.vehicles.length
+    ? state.vehicles.map(vh => `
+        <div style="display:flex;align-items:center;gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--border)">
+          <span>🚗</span>
+          <div style="flex:1">
+            <strong style="font-size:.9rem">${vh.marca} ${vh.modelo} ${vh.anyo}</strong>
+            <p style="font-size:.78rem;color:var(--muted)">${vh.matricula}${vh.proxima_itv?' · ITV: '+vh.proxima_itv:''}</p>
+          </div>
+          <button class="btn-icon" onclick="showAddVehicle('${vh.id}')">✏</button>
+        </div>`).join('')
+    : '<p style="color:var(--muted);font-size:.85rem">Aún no tienes vehículos registrados.</p>';
+
+  // Citas próximas
+  const today = new Date().toISOString().split('T')[0];
+  const { data: upcoming } = await sb.from('bookings')
+    .select('*, vehicles(marca,modelo,matricula)')
+    .eq('user_id', state.user.id).gte('date', today).order('date').limit(5);
+  document.getElementById('upcomingBookings').innerHTML = upcoming?.length
+    ? upcoming.map(b => `
+        <div class="history-item">
+          <div class="meta">
+            <span class="service">${b.vehicles?.marca} ${b.vehicles?.modelo}</span>
+            <span class="date">${b.date} · ${b.time}</span>
+          </div>
+          <p class="notes">${b.notes || 'Sin notas'}</p>
+          <span class="badge badge-green">Confirmada</span>
+        </div>`).join('')
+    : '<p style="color:var(--muted);font-size:.85rem">No tienes citas próximas.</p>';
+
+  // Historial
+  const { data: hist } = await sb.from('bookings')
+    .select('*, vehicles(marca,modelo)')
+    .eq('user_id', state.user.id).lt('date', today).order('date',{ascending:false}).limit(10);
+  document.getElementById('bookingHistory').innerHTML = hist?.length
+    ? hist.map(b => `
+        <div class="history-item">
+          <div class="meta">
+            <span class="service">${b.vehicles?.marca} ${b.vehicles?.modelo}</span>
+            <span class="date">${b.date}</span>
+          </div>
+          <p class="notes">${b.notes || 'Revisión general'}</p>
+          ${b.next_service ? `<p class="next">📌 Próximo: ${b.next_service}</p>` : ''}
+        </div>`).join('')
+    : '<p style="color:var(--muted);font-size:.85rem">Aún no hay historial.</p>';
+}
+
+// ════════════════════════════════════════════════════════
+//  ADMIN LOGIN
+// ════════════════════════════════════════════════════════
+window.adminLogin = async function() {
+  const email = v('adminEmail'), pass = v('adminPass');
+  if (!email||!pass) return alert('alertAdminLogin','⚠ Rellena los campos','alert-error');
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) return alert('alertAdminLogin','❌ ' + error.message,'alert-error');
+  if (email !== ADMIN_EMAIL) return alert('alertAdminLogin','❌ Sin acceso de administrador','alert-error');
+  state.user = data.user; state.isAdmin = true;
+  showView('admin');
+  adminSection('dashboard');
+};
+
+window.adminLogout = async function() {
+  await sb.auth.signOut();
+  state.user = null; state.isAdmin = false;
+  showView('home');
+};
+
+// ════════════════════════════════════════════════════════
+//  ADMIN SECTIONS
+// ════════════════════════════════════════════════════════
+window.adminSection = async function(section) {
+  document.querySelectorAll('.admin-menu-item').forEach(el => el.classList.remove('active'));
+  event?.target?.classList.add('active');
+  const c = document.getElementById('adminContent');
+
+  if (section === 'dashboard') {
+    const today = new Date().toISOString().split('T')[0];
+    const [{ count: total }, { count: hoy }, { count: semana }, { count: clientes }] = await Promise.all([
+      sb.from('bookings').select('*', {count:'exact',head:true}),
+      sb.from('bookings').select('*', {count:'exact',head:true}).eq('date', today),
+      sb.from('bookings').select('*', {count:'exact',head:true}).gte('date', today),
+      sb.from('profiles').select('*', {count:'exact',head:true}),
+    ]);
+    c.innerHTML = `
+      <h2>DASHBOARD</h2>
+      <div class="stats-row">
+        <div class="stat-card"><div class="num">${hoy||0}</div><div class="lbl">Citas hoy</div></div>
+        <div class="stat-card"><div class="num">${semana||0}</div><div class="lbl">Próximas</div></div>
+        <div class="stat-card"><div class="num">${total||0}</div><div class="lbl">Total citas</div></div>
+        <div class="stat-card"><div class="num">${clientes||0}</div><div class="lbl">Clientes</div></div>
+      </div>`;
+  }
+
+  if (section === 'agenda') {
+    const today = new Date().toISOString().split('T')[0];
+    const { data: books } = await sb.from('bookings')
+      .select('*, profiles(nombre,telefono), vehicles(marca,modelo,matricula)')
+      .gte('date', today).order('date').order('time').limit(50);
+    c.innerHTML = `
+      <h2>AGENDA</h2>
+      <table class="bookings-table">
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Vehículo</th><th>Notas</th><th></th></tr></thead>
+        <tbody>${(books||[]).map(b => `
+          <tr>
+            <td>${b.date}</td>
+            <td><strong>${b.time}</strong></td>
+            <td>${b.profiles?.nombre||'—'}<br><span style="color:var(--muted);font-size:.75rem">${b.profiles?.telefono||''}</span></td>
+            <td>${b.vehicles?.marca||''} ${b.vehicles?.modelo||''}<br><span style="color:var(--muted);font-size:.75rem">${b.vehicles?.matricula||''}</span></td>
+            <td style="color:var(--muted);font-size:.82rem;max-width:180px">${b.notes||'—'}</td>
+            <td><button class="btn-icon" title="Añadir nota" onclick="openNota('${b.id}','${(b.admin_notes||'').replace(/'/g,"\\'")}')">📝</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  if (section === 'disponibilidad') {
+    const y = new Date().getFullYear(), m = new Date().getMonth();
+    const from = `${y}-${String(m+1).padStart(2,'0')}-01`;
+    const to   = `${y}-${String(m+1).padStart(2,'0')}-31`;
+    const { data: blocked } = await sb.from('blocked_days').select('date').gte('date',from).lte('date',to);
+    const blockedDates = (blocked||[]).map(r => r.date);
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+    const firstDay = new Date(y,m,1).getDay();
+    const offset = (firstDay+6)%7;
+
+    let grid = DAYS_ES.map(d => `<div style="text-align:center;font-size:.7rem;color:var(--muted);padding:.3rem">${d}</div>`).join('');
+    grid += Array(offset).fill('<div></div>').join('');
+    for (let d=1;d<=daysInMonth;d++) {
+      const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isBlocked = blockedDates.includes(ds);
+      grid += `<div class="unavail-day ${isBlocked?'blocked':''}" onclick="toggleBlock('${ds}',${isBlocked})">${d}</div>`;
+    }
+    c.innerHTML = `
+      <h2>DISPONIBILIDAD</h2>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem">Pulsa un día para bloquearlo/desbloquearlo. Los días bloqueados no aparecen en el calendario público.</p>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:380px">${grid}</div>`;
+  }
+
+  if (section === 'clientes') {
+    const { data: clients } = await sb.from('profiles').select('*, vehicles(id)').order('nombre');
+    c.innerHTML = `
+      <h2>CLIENTES</h2>
+      <table class="bookings-table">
+        <thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Vehículos</th></tr></thead>
+        <tbody>${(clients||[]).map(cl => `
+          <tr>
+            <td><strong>${cl.nombre||'—'}</strong></td>
+            <td style="color:var(--muted)">${cl.email||'—'}</td>
+            <td>${cl.telefono||'—'}</td>
+            <td><span class="badge badge-orange">${(cl.vehicles||[]).length}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  }
+};
+
+window.toggleBlock = async function(dateStr, isBlocked) {
+  if (isBlocked) {
+    await sb.from('blocked_days').delete().eq('date', dateStr);
+  } else {
+    await sb.from('blocked_days').insert({ date: dateStr });
+  }
+  adminSection('disponibilidad');
+};
+
+window.openNota = function(bookingId, current) {
+  document.getElementById('notaBookingId').value = bookingId;
+  document.getElementById('notaTexto').value = current || '';
+  show('modalNota');
+};
+
+window.saveNota = async function() {
+  const id = v('notaBookingId'), texto = v('notaTexto');
+  await sb.from('bookings').update({ admin_notes: texto }).eq('id', id);
+  closeModal('modalNota');
+  adminSection('agenda');
+};
+
+// ════════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════════
+function v(id)     { return document.getElementById(id)?.value; }
+function set(id,val){ const el = document.getElementById(id); if(el) el.value = val; }
+function show(id)  { document.getElementById(id)?.classList.remove('hidden'); }
+function hide(id)  { document.getElementById(id)?.classList.add('hidden'); }
+window.closeModal = id => document.getElementById(id)?.classList.add('hidden');
+
+function alert(containerId, msg, type) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = `<div class="alert ${type}">${msg}</div>`;
+  setTimeout(() => { el.innerHTML = ''; }, 4000);
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT — restaurar sesión
+// ════════════════════════════════════════════════════════
+(async () => {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    state.user = session.user;
+    state.isAdmin = session.user.email === ADMIN_EMAIL;
+    await loadProfile();
+  }
+})();
+</script>
+</body>
+</html>
